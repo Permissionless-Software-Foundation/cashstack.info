@@ -16,13 +16,13 @@ The psf-bch-api REST API server depends on three pieces of blockchain infrastruc
 - [Fulcrum Indexer](fulcrum-indexer) &mdash; an address indexer that tracks balances, transaction histories, and UTXOs.
 - [SLP Token Indexer](slp-indexer/slp-indexer-software) &mdash; tracks all SLP tokens on the blockchain.
 
-Front-end applications interact with psf-bch-api through libraries such as [bch-js](https://github.com/Permissionless-Software-Foundation/bch-js) or [bch-consumer](https://www.npmjs.com/package/bch-consumer). psf-bch-api replaces the legacy [bch-api](https://github.com/Permissionless-Software-Foundation/bch-api) and implements the [x402-bch protocol](https://github.com/x402-bch/x402-bch) for optional per-call payments.
+Front-end applications interact with psf-bch-api through libraries such as [bch-js](https://www.npmjs.com/package/@psf/bch-js) or [bch-consumer](https://www.npmjs.com/package/bch-consumer). psf-bch-api replaces the legacy [bch-api](https://github.com/Permissionless-Software-Foundation/bch-api) and implements the [x402-bch protocol](https://github.com/x402-bch/x402-bch) for optional per-call payments.
 
 ## Links
 
 - [psf-bch-api](https://github.com/Permissionless-Software-Foundation/psf-bch-api) &mdash; Code base and Docker containers
 - [API Reference Documentation](https://bch.fullstack.cash) &mdash; Live interactive API docs
-- [bch-js](https://github.com/Permissionless-Software-Foundation/bch-js) &mdash; JavaScript library for interacting with psf-bch-api
+- [bch-js](https://www.npmjs.com/package/@psf/bch-js) &mdash; JavaScript library for interacting with psf-bch-api
 - [Telegram support channel](https://t.me/bch_js_toolkit) &mdash; Community technical support
 
 ## Videos
