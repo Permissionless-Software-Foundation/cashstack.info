@@ -20,7 +20,7 @@ By creating a **Protocol Bridge** known as the **[PSF File Pinning Protocol (PSF
 *   **Bitcoin Cash (BCH):** Acts as the **Ledger of Truth**, providing native cryptocurrency for payments and small, immutable pointers to data.
 *   **IPFS (Inter-Planetary File System):** Acts as the **Distributed Hard Drive**, capable of storing files of any size using content-addressable IDs (CIDs).
 
-This allows for permissionless, censorship-resistant file storage and retrieval, which compliments the same features of money provided by blockchain technology. File storage is paid by burning PSF tokens, which can be obtained from [PSFoundation.cash](https://psfoundation.cash) or the [SLP DEX](https://slpdex.com).
+This allows for permissionless, censorship-resistant file storage and retrieval, which compliments the same features of money provided by blockchain technology. File storage is paid in BCH — each pin service publishes its price and payment address at `GET /ipfs/payment-address`.
 
 ---
 
@@ -30,7 +30,7 @@ The [PSF File Pinning Protocol (PSFFPP)](https://psffpp.com) creates a permissio
 *   **Cost:** Approximately **$0.01 USD per megabyte**.
 *   **Duration:** A **one-year hosting guarantee**, which is renewable.
 *   **Capacity:** Up to **100 MB per file**.
-*   **Currency:** Payments are made by burning **PSF Tokens** (an SLP Type 1 token).
+*   **Currency:** Payments are made in **BCH**, sent directly to the pin service's published payment address.
 
 You can pin files right now, using [explorer.psffpp.com](https://explorer.psffpp.com).
 
@@ -39,19 +39,19 @@ You can pin files right now, using [explorer.psffpp.com](https://explorer.psffpp
 The process of hosting a file involves a specific sequence of operations:
 
 1.  **IPFS Upload:** The user uploads a file to IPFS to generate a unique **CID**.
-2.  **Proof of Burn (PoB):** The user performs an SLP transaction where tokens are permanently destroyed. The amount burned must meet or exceed the required price for the file size.
-3.  **Broadcast Pin Claim:** The user broadcasts a BCH transaction with an **OP_RETURN** data structure containing the **Lokad ID (0x00510000)**, the PoB Transaction ID, the CID, and the filename.
-4.  **Detection & Validation:** Independent pinning services (running `ipfs-file-pin-service`) monitor the blockchain. When they detect a Pin Claim, they independently validate the burn amount and download the file via IPFS.
+2.  **Payment:** The user sends BCH to the pin service's payment address, covering at least the quoted price for the file size.
+3.  **Broadcast Pin Claim:** The user broadcasts a BCH transaction with an **OP_RETURN** data structure containing the **Lokad ID (0x00510000)**, the payment Transaction ID, the CID, and the filename.
+4.  **Detection & Validation:** Independent pinning services (running `ipfs-file-pin-service`) monitor the blockchain. When they detect a Pin Claim, they independently validate that the payment covered the quoted price and download the file via IPFS.
 5.  **Redundant Pinning:** If valid, the service "pins" the file, committing to host it for one year. Because multiple nodes operate independently, the network achieves **censorship-resistant redundancy** without a master server.
 
 ---
 
-## Economic Engine: Why "Proof of Burn"?
+## Economic Engine: Pay in BCH, Verify on Chain
 
-Instead of paying a central company like Amazon or Google, users **verifiably destroy tokens**. This model offers several advantages:
-*   **Permissionless Access:** No accounts or API keys are required; anyone with the necessary tokens can use the service.
-*   **Value Capture:** Burning tokens reduces the total supply, capturing value for all remaining token holders and funding the ecosystem.
-*   **Decentralized Governance:** The write price is not set by a CEO, but by the **[PSF Minting Council](https://psfoundation.info/governance/minting-council)** through a multisignature approval process (PS009).
+Instead of paying a central company like Amazon or Google, users pay in BCH and the payment itself becomes the proof: every pin is a real BCH transaction, and the Pin Claim that references it carries the payment txid on-chain. This model offers several advantages:
+*   **Permissionless Access:** No accounts or API keys are required; anyone with a few cents of BCH can use the service.
+*   **Value Flows to Operators:** Payments go to the pin-service operators who hold and serve the content, and the measured operator economy splits them by score.
+*   **No Oracle, No Token Gate:** Pricing is operator-configured and published on-chain at `GET /ipfs/payment-address` — there is no token to buy and no USD price feed to trust.
 
 ---
 
@@ -72,7 +72,7 @@ The [psffpp npm JavaScript library](https://www.npmjs.com/package/psffpp) allows
 
 ### ipfs-file-pin-service
 
-[ipfs-file-pin-service](https://github.com/Permissionless-Software-Foundation/ipfs-file-pin-service) runs on the same machine as the [SLP Token Indexer](/docs/back-end/slp-indexer/slp-indexer-software). When the Indexer detects a *Pin Claim* on the blockchain, it sends the information to *ipfs-file-pin-service* via a webhook. The File Pin Service evaluates the data and will pin the file if it meets the requirements. That file is then available for download from that node. A network of these File Pin Services ensure the data is stored redundantly across the world.
+[ipfs-file-pin-service](https://github.com/Permissionless-Software-Foundation/ipfs-file-pin-service) runs on the same machine as the [SLP Token Indexer](/docs/core/slp-indexer/slp-indexer-software). When the Indexer detects a *Pin Claim* on the blockchain, it sends the information to *ipfs-file-pin-service* via a webhook. The File Pin Service evaluates the data and will pin the file if it meets the requirements. That file is then available for download from that node. A network of these File Pin Services ensure the data is stored redundantly across the world.
 
 ### file-pin-cli
 

@@ -13,7 +13,7 @@ The name is short for "Helia Coordination". The library wraps a Helia IPFS node 
 *   **Subnets** — Helps IPFS nodes create an on-the-fly subnetwork using pubsub channels.
 *   **Peer Discovery** — Allows new peers entering the subnetwork to find other subnetwork peers automatically.
 *   **End-to-End Encryption (E2EE)** — Creates encrypted communication channels between peers using Elliptic Curve cryptography.
-*   **Censorship Resistance** — Enables automatic networking between peers, even if they are behind firewalls, via [Circuit Relays](/docs/IPFS/circuit-relay).
+*   **Censorship Resistance** — Enables automatic networking between peers, even if they are behind firewalls, via [Circuit Relays](/docs/services/circuit-relay).
 *   **Payments** — Allows peers to easily pay one another in cryptocurrency for access to web services.
 
 ---

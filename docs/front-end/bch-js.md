@@ -4,7 +4,7 @@ sidebar_position: 1
 
 # bch-js
 
-[bch-js](https://github.com/Permissionless-Software-Foundation/bch-js) is a JavaScript npm library for building web and mobile apps that interact with the Bitcoin Cash (BCH) blockchain. It sits at the **Interface Library** layer of the [Cash Stack](/docs/intro), providing a developer-friendly API for communicating with the [psf-bch-api](/docs/back-end/psf-bch-api) REST API server. bch-js is the Swiss army knife of the Cash Stack&mdash;it contains tools for creating wallets, building transactions, working with SLP tokens and NFTs, and much more.
+[bch-js](https://github.com/Permissionless-Software-Foundation/bch-js) is a JavaScript npm library for building web and mobile apps that interact with the Bitcoin Cash (BCH) blockchain. It sits at the **Interface Library** layer of the [Cash Stack](/docs/intro), providing a developer-friendly API for communicating with the [psf-bch-api](/docs/core/psf-bch-api) REST API server. bch-js is the Swiss army knife of the Cash Stack&mdash;it contains tools for creating wallets, building transactions, working with SLP tokens and NFTs, and much more.
 
 bch-js is maintained by the [Permissionless Software Foundation](https://psfoundation.info).
 
@@ -28,7 +28,7 @@ Application (wallet, web app, bot)
                 └── Indexers + Full Node
 ```
 
-bch-js talks directly to an instance of [psf-bch-api](/docs/back-end/psf-bch-api). You can use the public infrastructure provided by [FullStack.cash](https://fullstack.cash), or [run your own infrastructure](/docs/back-end/psf-bch-api).
+bch-js talks directly to an instance of [psf-bch-api](/docs/core/psf-bch-api). You can use the public infrastructure provided by [FullStack.cash](https://fullstack.cash), or [run your own infrastructure](/docs/core/psf-bch-api).
 
 For most web apps, you will not use bch-js directly. Instead, you will use [minimal-slp-wallet](https://www.npmjs.com/package/minimal-slp-wallet), which embeds bch-js and provides a simpler, higher-level interface for common wallet operations. bch-js is the right choice when you need fine-grained control over transactions or access to advanced features that minimal-slp-wallet does not expose.
 
@@ -114,7 +114,7 @@ const bchjs = new BCHJS({
 
 **3. Private Infrastructure with Bearer Token**
 
-If you run your own [psf-bch-api](/docs/back-end/psf-bch-api) with Bearer token authentication enabled, pass the token:
+If you run your own [psf-bch-api](/docs/core/psf-bch-api) with Bearer token authentication enabled, pass the token:
 
 ```javascript
 const bchjs = new BCHJS({

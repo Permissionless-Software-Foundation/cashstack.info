@@ -24,17 +24,19 @@ This page is a reference for looking up the default ports of the different piece
 - Docker container name: fulcrum-rest-api
   - 3001 - REST API
 
-### psf-slp-indexer
+### psf-slp-indexer-g2
 
-- [psf-slp-indexer](https://github.com/Permissionless-Software-Foundation/psf-slp-indexer)
-- Docker container name: slp-indexer
-  - 5010 - REST API
+- [psf-slp-indexer-g2](https://github.com/Permissionless-Software-Foundation/psf-slp-indexer-g2)
+- Docker container name: tx-indexer
+  - 5454 - tx REST API
+- Docker container name: slp-db
+  - 5020 - REST API
 
-### bch-api
+### psf-bch-api
 
-- [bch-api](https://github.com/Permissionless-Software-Foundation/bch-api)
-- Docker container name: bch-api-main
-  - 3000 - REST API
+- [psf-bch-api](https://github.com/Permissionless-Software-Foundation/psf-bch-api)
+- Docker container name: psf-bch-api
+  - 5942 - REST API
 
 ## File Storage
 
@@ -56,7 +58,7 @@ This page is a reference for looking up the default ports of the different piece
   - 4203 - IPFS WS Port
   - 5020 - REST API
 
-## IPFS Layer
+## Services
 
 ### ipfs-bch-wallet-service
 

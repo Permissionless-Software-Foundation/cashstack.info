@@ -6,7 +6,7 @@ sidebar_position: 2
 
 [minimal-slp-wallet](https://github.com/Permissionless-Software-Foundation/minimal-slp-wallet) is a JavaScript wallet "engine" for building web, mobile, and Node.js applications on Bitcoin Cash (BCH). It sits at the **Application Library** layer of the [Cash Stack](/docs/intro), one level above [bch-js](/docs/front-end/bch-js). Where bch-js is a low-level Swiss army knife that requires Bitcoin knowledge, minimal-slp-wallet provides a simple, high-level API for the most common wallet operations&mdash;creating wallets, sending and receiving BCH, working with SLP tokens and NFTs, checking balances, and more.
 
-minimal-slp-wallet is token-aware and works with all SLP tokens, including NFTs. It can connect to either **Web 2** infrastructure ([psf-bch-api](/docs/back-end/psf-bch-api) via REST API) or **IPFS** (Web3) infrastructure ([ipfs-bch-wallet-consumer](/docs/IPFS/reduce-server-costs/ipfs-bch-wallet-consumer) via JSON RPC). It also embeds an instance of [bch-js](/docs/front-end/bch-js), so you can drop down to the lower-level API when you need fine-grained control.
+minimal-slp-wallet is token-aware and works with all SLP tokens, including NFTs. It can connect to either **Web 2** infrastructure ([psf-bch-api](/docs/core/psf-bch-api) via REST API) or **IPFS** (Web3) infrastructure ([ipfs-bch-wallet-consumer](/docs/services/reduce-server-costs/ipfs-bch-wallet-consumer) via JSON RPC). It also embeds an instance of [bch-js](/docs/front-end/bch-js), so you can drop down to the lower-level API when you need fine-grained control.
 
 minimal-slp-wallet is maintained by the [Permissionless Software Foundation](https://psfoundation.info).
 
@@ -30,7 +30,7 @@ Application (wallet, web app, bot)
                 └── Indexers + Full Node
 ```
 
-A key advantage of minimal-slp-wallet is that it supports both Web 2 and Web 3 back ends. When configured with `interface: 'rest-api'`, it uses [bch-js](/docs/front-end/bch-js) to talk to [psf-bch-api](/docs/back-end/psf-bch-api). When configured with `interface: 'consumer-api'`, it uses [bch-consumer](https://www.npmjs.com/package/bch-consumer) to talk to [ipfs-bch-wallet-consumer](/docs/IPFS/reduce-server-costs/ipfs-bch-wallet-consumer). Your application code stays the same either way.
+A key advantage of minimal-slp-wallet is that it supports both Web 2 and Web 3 back ends. When configured with `interface: 'rest-api'`, it uses [bch-js](/docs/front-end/bch-js) to talk to [psf-bch-api](/docs/core/psf-bch-api). When configured with `interface: 'consumer-api'`, it uses [bch-consumer](https://www.npmjs.com/package/bch-consumer) to talk to [ipfs-bch-wallet-consumer](/docs/services/reduce-server-costs/ipfs-bch-wallet-consumer). Your application code stays the same either way.
 
 ### When to Use minimal-slp-wallet vs bch-js
 
@@ -92,7 +92,7 @@ await bchWallet.initialize()
 
 **2. Web 3: Free Community Servers**
 
-The `consumer-api` interface connects to [ipfs-bch-wallet-consumer](/docs/IPFS/reduce-server-costs/ipfs-bch-wallet-consumer) instances provided by community volunteers. It is faster than the free Web 2 server, but has no uptime guarantee:
+The `consumer-api` interface connects to [ipfs-bch-wallet-consumer](/docs/services/reduce-server-costs/ipfs-bch-wallet-consumer) instances provided by community volunteers. It is faster than the free Web 2 server, but has no uptime guarantee:
 
 ```javascript
 const bchWallet = new BchWallet(undefined, {
@@ -106,7 +106,7 @@ The list of community-provided wallet services is dynamically loaded from [this 
 
 **3. Web 2: Free Public REST API**
 
-The `rest-api` interface connects to [psf-bch-api](/docs/back-end/psf-bch-api). The free server has high uptime but is heavily rate-limited:
+The `rest-api` interface connects to [psf-bch-api](/docs/core/psf-bch-api). The free server has high uptime but is heavily rate-limited:
 
 ```javascript
 const bchWallet = new BchWallet(undefined, {
@@ -118,7 +118,7 @@ await bchWallet.initialize()
 
 **4. Web 2: Private Infrastructure with Bearer Token**
 
-If you run your own [psf-bch-api](/docs/back-end/psf-bch-api) with Bearer token authentication, pass the token:
+If you run your own [psf-bch-api](/docs/core/psf-bch-api) with Bearer token authentication, pass the token:
 
 ```javascript
 const bchWallet = new BchWallet(undefined, {

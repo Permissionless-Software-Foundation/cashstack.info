@@ -4,13 +4,13 @@ sidebar_position: 2
 
 # ipfs-service-provider
 
-[ipfs-service-provider](https://github.com/Permissionless-Software-Foundation/ipfs-service-provider) is a boilerplate application that consumes the [helia-coord](/docs/IPFS/helia-coord) library and wraps it in a production-ready web server. It provides REST API and JSON RPC endpoints, user management with [JWT tokens](https://jwt.io/), logging, and other features needed to operate as a service provider on the IPFS network. It is the primary starting point for building new IPFS-based services in the [Cash Stack](/docs/intro).
+[ipfs-service-provider](https://github.com/Permissionless-Software-Foundation/ipfs-service-provider) is a boilerplate application that consumes the [helia-coord](/docs/services/helia-coord) library and wraps it in a production-ready web server. It provides REST API and JSON RPC endpoints, user management with [JWT tokens](https://jwt.io/), logging, and other features needed to operate as a service provider on the IPFS network. It is the primary starting point for building new IPFS-based services in the [Cash Stack](/docs/intro).
 
 ---
 
 ## Why ipfs-service-provider?
 
-[helia-coord](/docs/IPFS/helia-coord) is a low-level coordination library. It handles peer discovery, pubsub channels, end-to-end encryption, and circuit relay connections, but it is just a library &mdash; it has no web server, no user accounts, and no API surface of its own. An application developer who wants to offer a service over IPFS needs all of those things.
+[helia-coord](/docs/services/helia-coord) is a low-level coordination library. It handles peer discovery, pubsub channels, end-to-end encryption, and circuit relay connections, but it is just a library &mdash; it has no web server, no user accounts, and no API surface of its own. An application developer who wants to offer a service over IPFS needs all of those things.
 
 ipfs-service-provider bridges that gap. It embeds a [Helia](https://github.com/ipfs/helia) IPFS node, wires it up to helia-coord, and exposes the result through a [Koa](https://koajs.com/)-based REST API and a JSON RPC interface. It also provides:
 
@@ -19,7 +19,7 @@ ipfs-service-provider bridges that gap. It embeds a [Helia](https://github.com/i
 - **Logging** &mdash; A logging system with API access.
 - **JSON RPC over IPFS** &mdash; An API between service providers and consumers, routed over the IPFS network rather than HTTP.
 
-Because helia-coord handles the networking automatically, an ipfs-service-provider instance can operate behind a residential firewall without a public IP address. It connects to the PSF IPFS subnetwork through [Circuit Relays](/docs/IPFS/circuit-relay), making it accessible to consumers anywhere on the network.
+Because helia-coord handles the networking automatically, an ipfs-service-provider instance can operate behind a residential firewall without a public IP address. It connects to the PSF IPFS subnetwork through [Circuit Relays](/docs/services/circuit-relay), making it accessible to consumers anywhere on the network.
 
 ---
 
@@ -43,9 +43,9 @@ Three major Cash Stack infrastructure projects have been forked from ipfs-servic
 
 | Fork | Purpose |
 | :--- | :--- |
-| [ipfs-bch-wallet-service](/docs/IPFS/reduce-server-costs/ipfs-bch-wallet-service) | A censorship-resistant, IPFS-based microservice providing wallet access to the Bitcoin Cash blockchain. Runs on a home desktop and proxies the local blockchain API over IPFS via JSON RPC. |
-| [ipfs-bch-wallet-consumer](/docs/IPFS/reduce-server-costs/ipfs-bch-wallet-consumer) | A lightweight REST API that consumes blockchain services from ipfs-bch-wallet-service over IPFS. Runs on a minimal cloud VPS to provide a localized HTTP interface for front-end apps. |
-| [ipfs-file-pin-service](/docs/IPFS/file-storage/ipfs-file-pin-service) | Paid IPFS file pinning using the [Pin Claim protocol (PS010)](https://github.com/Permissionless-Software-Foundation/specifications/blob/master/ps010-file-pinning-protocol.md). Validates proof-of-burn transactions and pins files to the IPFS network. |
+| [ipfs-bch-wallet-service](/docs/services/reduce-server-costs/ipfs-bch-wallet-service) | A censorship-resistant, IPFS-based microservice providing wallet access to the Bitcoin Cash blockchain. Runs on a home desktop and proxies the local blockchain API over IPFS via JSON RPC. |
+| [ipfs-bch-wallet-consumer](/docs/services/reduce-server-costs/ipfs-bch-wallet-consumer) | A lightweight REST API that consumes blockchain services from ipfs-bch-wallet-service over IPFS. Runs on a minimal cloud VPS to provide a localized HTTP interface for front-end apps. |
+| [ipfs-file-pin-service](/docs/services/file-storage/ipfs-file-pin-service) | Paid IPFS file pinning using the [Pin Claim protocol (PS010)](https://github.com/Permissionless-Software-Foundation/specifications/blob/master/ps010-file-pinning-protocol.md). Validates claim payments and pins files to the IPFS network. |
 
 Each of these projects shares the same foundational code &mdash; the Koa web server, user management, IPFS node setup, and helia-coord integration &mdash; but adds its own business logic in the use-cases and controllers layers.
 
@@ -53,9 +53,9 @@ Each of these projects shares the same foundational code &mdash; the Koa web ser
 
 ## Running as a Circuit Relay
 
-In addition to being forked as a boilerplate, ipfs-service-provider can be run as a stand-alone application to operate a [Circuit Relay](/docs/IPFS/circuit-relay). Circuit Relays are IPFS nodes with public IP addresses that help other nodes behind firewalls communicate with one another. They are a critical piece of the PSF IPFS network's censorship resistance.
+In addition to being forked as a boilerplate, ipfs-service-provider can be run as a stand-alone application to operate a [Circuit Relay](/docs/services/circuit-relay). Circuit Relays are IPFS nodes with public IP addresses that help other nodes behind firewalls communicate with one another. They are a critical piece of the PSF IPFS network's censorship resistance.
 
-Running ipfs-service-provider as a Circuit Relay requires setting the `ENABLE_CIRCUIT_RELAY` environment variable. See the [Circuit Relay](/docs/IPFS/circuit-relay) documentation for full network configuration details.
+Running ipfs-service-provider as a Circuit Relay requires setting the `ENABLE_CIRCUIT_RELAY` environment variable. See the [Circuit Relay](/docs/services/circuit-relay) documentation for full network configuration details.
 
 ---
 
@@ -110,8 +110,8 @@ The application is configured through environment variables. See the [config/env
 ## Links
 
 - [ipfs-service-provider on GitHub](https://github.com/Permissionless-Software-Foundation/ipfs-service-provider) &mdash; Source code and Docker containers.
-- [helia-coord](/docs/IPFS/helia-coord) &mdash; The coordination library consumed by ipfs-service-provider.
-- [Circuit Relays](/docs/IPFS/circuit-relay) &mdash; How to run ipfs-service-provider as a Circuit Relay.
+- [helia-coord](/docs/services/helia-coord) &mdash; The coordination library consumed by ipfs-service-provider.
+- [Circuit Relays](/docs/services/circuit-relay) &mdash; How to run ipfs-service-provider as a Circuit Relay.
 - [CashStack.info](https://cashstack.info) &mdash; The full software stack documentation.
 
 ## Videos
