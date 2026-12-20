@@ -5,9 +5,9 @@ title: SLP Indexer
 
 # SLP Token Indexer
 
-SLP tokens are not tracked by the full node. In the same way the [Fulcrum indexer](/docs/back-end/fulcrum-indexer) crawls the blockchain to index BCH addresses and balances, the PSF SLP indexer crawls the blockchain to index SLP token transactions. The indexer tracks tokens according to the [Type 1 specification](https://github.com/simpleledger/slp-specifications/blob/master/slp-token-type-1.md) and the [NFT1 specification](https://github.com/simpleledger/slp-specifications/blob/master/slp-nft-1.md).
+SLP tokens are not tracked by the full node. In the same way the [Fulcrum indexer](/docs/core/fulcrum-indexer) crawls the blockchain to index BCH addresses and balances, the PSF SLP indexer crawls the blockchain to index SLP token transactions. The indexer tracks tokens according to the [Type 1 specification](https://github.com/simpleledger/slp-specifications/blob/master/slp-token-type-1.md) and the [NFT1 specification](https://github.com/simpleledger/slp-specifications/blob/master/slp-nft-1.md).
 
-Together with the [BCHN full node](/docs/back-end/bchn-full-node) and the [Fulcrum indexer](/docs/back-end/fulcrum-indexer), the SLP indexer forms the core of the Cash Stack back-end infrastructure.
+Together with the [BCHN full node](/docs/core/bchn-full-node) and the [Fulcrum indexer](/docs/core/fulcrum-indexer), the SLP indexer forms the core of the Cash Stack back-end infrastructure.
 
 ## Architecture
 
@@ -35,7 +35,7 @@ This separation into three containers is a deliberate architectural choice. Beca
 
 #### Instructions
 
-**Prerequisites:** You must have a fully synced [BCHN Full Node](/docs/back-end/bchn-full-node) running before installing the SLP indexer. The [Fulcrum indexer](/docs/back-end/fulcrum-indexer) is not required for the SLP indexer to operate, but is required for a complete Cash Stack setup.
+**Prerequisites:** You must have a fully synced [BCHN Full Node](/docs/core/bchn-full-node) running before installing the SLP indexer. The [Fulcrum indexer](/docs/core/fulcrum-indexer) is not required for the SLP indexer to operate, but is required for a complete Cash Stack setup.
 
 **1. Clone the repository:**
 

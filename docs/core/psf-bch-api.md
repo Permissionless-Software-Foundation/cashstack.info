@@ -6,7 +6,7 @@ sidebar_position: 1
 
 [psf-bch-api](https://github.com/Permissionless-Software-Foundation/psf-bch-api) is a REST API server, written in node.js JavaScript, using the [Express.js](https://expressjs.com/) framework. It follows the [Clean Architecture](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html) design pattern. The purpose of this code is to create a REST API server that provides a [single, common interface](https://bch.fullstack.cash) for developers to build blockchain-based business applications.
 
-psf-bch-api is the heart of the Cash Stack. If you think of the Cash Stack like stories in a building, the [full node](/docs/back-end/bchn-full-node) is the base layer&mdash;the software that actually does transactions and has direct access to the blockchain. The next layer up is the indexer layer: the [Fulcrum indexer](/docs/back-end/fulcrum-indexer) and the [SLP Token Indexer](/docs/back-end/slp-indexer/slp-indexer-software). psf-bch-api sits on top of all of that, providing a single web2 REST API that normal web developers can use to access all of the blockchain infrastructure below it.
+psf-bch-api is the heart of the Cash Stack. If you think of the Cash Stack like stories in a building, the [full node](/docs/core/bchn-full-node) is the base layer&mdash;the software that actually does transactions and has direct access to the blockchain. The next layer up is the indexer layer: the [Fulcrum indexer](/docs/core/fulcrum-indexer) and the [SLP Token Indexer](/docs/core/slp-indexer/slp-indexer-software). psf-bch-api sits on top of all of that, providing a single web2 REST API that normal web developers can use to access all of the blockchain infrastructure below it.
 
 ![psf-bch-api dependency graph](../img/bch-api-dependency-graph.png)
 
@@ -35,9 +35,9 @@ Front-end applications interact with psf-bch-api through libraries such as [bch-
 
 **Prerequisites:** You must have all three pieces of back end infrastructure fully synced and running before installing psf-bch-api:
 
-- A fully synced [BCHN Full Node](/docs/back-end/bchn-full-node)
-- A fully synced [Fulcrum Indexer](/docs/back-end/fulcrum-indexer)
-- A fully synced [SLP Token Indexer](/docs/back-end/slp-indexer/slp-indexer-software)
+- A fully synced [BCHN Full Node](/docs/core/bchn-full-node)
+- A fully synced [Fulcrum Indexer](/docs/core/fulcrum-indexer)
+- A fully synced [SLP Token Indexer](/docs/core/slp-indexer/slp-indexer-software)
 
 You can verify your infrastructure is healthy by checking the logs for each service. The full node should show `progress=1` (100% synced). Fulcrum should show a regular heartbeat of mempool transactions. The block indexer should be reporting new blocks as they come in.
 

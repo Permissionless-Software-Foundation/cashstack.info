@@ -63,7 +63,7 @@ Build for production with `npm run build`.
 
 ## Back End Service
 
-Both web apps use [minimal-slp-wallet](/docs/front-end/minimal-slp-wallet) to communicate with the blockchain. The wallet library can connect to either Web 2 infrastructure ([psf-bch-api](/docs/back-end/psf-bch-api)) or Web 3 infrastructure ([ipfs-bch-wallet-consumer](/docs/IPFS/reduce-server-costs/ipfs-bch-wallet-consumer)). You can run these services yourself, or use wallet services provided by the PSF community.
+Both web apps use [minimal-slp-wallet](/docs/front-end/minimal-slp-wallet) to communicate with the blockchain. The wallet library can connect to either Web 2 infrastructure ([psf-bch-api](/docs/core/psf-bch-api)) or Web 3 infrastructure ([ipfs-bch-wallet-consumer](/docs/services/reduce-server-costs/ipfs-bch-wallet-consumer)). You can run these services yourself, or use wallet services provided by the PSF community.
 
 The back end server can be chosen at runtime by clicking the button at the bottom of the screen labeled "Select a different back end server".
 

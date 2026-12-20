@@ -29,15 +29,42 @@ All Cash Stack infrastructure can run on a standard, desktop computer with 32 GB
 
 The Cash Stack is infrastructure for communities and entrepreneurs. It allows experimentation with local currencies (tokens), international hard money (cryptocurrency), secure communication, censorship-resistant data, and unregulated social media.
 
+## The bright line: the Core and the Services
+
+Every deployment of the Cash Stack draws a bright line between two groups of components.
+
+**The Core (Tier 0)** is the minimal chain stack — four components that every deployment runs, each building on the one below it:
+
+| Component | What it adds | Default ports |
+|---|---|---|
+| [BCHN full node](/docs/core/bchn-full-node) | validates and propagates the blockchain — the settlement layer that produces the truth every other component reads | RPC `8332` · P2P `8333` |
+| [Fulcrum indexer](/docs/core/fulcrum-indexer) | fast address and transaction indexing (Electrum protocol): balances, history, UTXOs | `50001` TCP · `50002` SSL |
+| [PSF SLP indexer](/docs/core/slp-indexer/slp-indexer-software) | token-layer indexing — SLP/token data and Pin Claims derived from the chain | tx REST `5454` · slp-db `5020` |
+| [psf-bch-api](/docs/core/psf-bch-api) | the single REST surface over everything below it — the heart of the stack | REST `5942` |
+
+Everything below this line is chain infrastructure: the components a deployment always needs, no matter what it does.
+
+**The Services (Tier 1)** are optional components that need a Core underneath. Each adds one capability, and a project assembles exactly the legos it needs:
+
+| Service | What it adds | Default ports |
+|---|---|---|
+| [ipfs-bch-wallet-service](/docs/services/reduce-server-costs/ipfs-bch-wallet-service) | BCH wallet transport over an IPFS JSON-RPC channel — the server side | Helia `5668`/`5669` · REST `5032` |
+| [ipfs-bch-wallet-consumer](/docs/services/reduce-server-costs/ipfs-bch-wallet-consumer) | the node's public REST front door — unified BCH routes and file-pinning surface | Helia `4101`/`4103` · REST `5015` |
+| [ipfs-file-pin-service](/docs/services/file-storage/ipfs-file-pin-service) | paid file pinning (PS010 Pin Claims), mesh participation, and the measured operator economy | Helia `4001`/`4003` · REST `5031` |
+
+The Services ride on shared mesh plumbing: [helia-coord](/docs/services/helia-coord) for node discovery and self-healing mesh formation, [circuit relays](/docs/services/circuit-relay) for nodes behind firewalls, and [ipfs-service-provider](/docs/services/ipfs-service-provider) as the boilerplate for building new services.
+
+**Applications (Tier 2)** are built on top of the Core and the Services: wallets and web apps ([front-end templates](/docs/front-end/web-apps)), decentralized file hosting through the [PSFFPP file-pinning economy](https://psffpp.com), and any other business assembled from the same blocks.
+
+Because every component declares what it talks to, any path through the stack can be traced: a wallet app talks to a Service (or straight to psf-bch-api), a Service talks to the Core, and the Core talks to the blockchain.
+
 ## Support
 
 If you have questions or need technical support, the PSF community maintains [this Telegram channel for technical discussions](https://t.me/bch_js_toolkit) and [this Telegram channel for governance discussions](https://t.me/permissionless_software). When asking questions, keep in mind that this is an open source project. The channel is for community members to support one another, but no one is paid or expected to help anyone who is rude.
 
-## The Basic Software Stack
+## The layered view
 
-The Cash Stack is inspired by the [OSI model](https://www.bmc.com/blogs/osi-model-7-layers/). It helps software developers discuss technical issues, by framing the conversation with regard to 'which layer in the stack' any one particular issue lives. This makes it easier to isolate (and ultimately fix) networking issues.
-
-This model applies to all blockchain-based applications, regardless of the specific blockchain used. For example, this model applies to BTC, BCH, XEC, BSV, ETH, and AVAX.
+The Cash Stack is inspired by the [OSI model](https://www.bmc.com/blogs/osi-model-7-layers/). It helps software developers discuss technical issues, by framing the conversation with regard to 'which layer in the stack' any one particular issue lives. This makes it easier to isolate (and ultimately fix) networking issues. Where the Core-vs-Services split describes *what a deployment assembles*, the layers describe *the path data travels* between an app and the blockchain — both models apply to all blockchain-based applications, regardless of the specific blockchain used. For example, this model applies to BTC, BCH, XEC, BSV, ETH, and AVAX.
 
 
 ![The Cash Stack](./img/cash-stack-rough.png)
@@ -56,11 +83,11 @@ The layers of the stack show the path that data travels between an app and the b
 
 ## Architecture
 
-The same stack can be visualized below as a *dependency graph*. Viewed this way, it can be seen that [psf-bch-api](back-end/psf-bch-api) is the heart of the Cash Stack. It's a REST API server that creates [a single web2 interface](https://bch.fullstack.cash) to talk to the all the other blockchain infrastructure: 
+The same stack can be visualized below as a *dependency graph*. Viewed this way, it can be seen that [psf-bch-api](/docs/core/psf-bch-api) is the heart of the Cash Stack. It's a REST API server that creates [a single web2 interface](https://bch.fullstack.cash) to talk to the all the other blockchain infrastructure: 
 - Full node
 - Fulcrum indexer
 - SLP Token Indexer.
 
 ![bch-api dependency graph](./img/bch-api-dependency-graph.png)
 
-[Learn more about psf-bch-api.](back-end/psf-bch-api)
+[Learn more about psf-bch-api.](/docs/core/psf-bch-api)

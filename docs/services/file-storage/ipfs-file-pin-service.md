@@ -10,13 +10,13 @@ sidebar_position: 2
 
 ipfs-file-pin-service sits at the top of the Cash Stack and depends on two pieces of infrastructure below it:
 
-- [SLP Token Indexer](/docs/back-end/slp-indexer/slp-indexer-software) &mdash; When the indexer detects a new [Pin Claim](https://github.com/Permissionless-Software-Foundation/specifications/blob/master/ps010-file-pinning-protocol.md) transaction on the blockchain, it fires a webhook to notify ipfs-file-pin-service.
-- [psf-bch-api](/docs/back-end/psf-bch-api) &mdash; Used to interact with the BCH blockchain for validating proof-of-burn transactions.
+- [SLP Token Indexer](/docs/core/slp-indexer/slp-indexer-software) &mdash; When the indexer detects a new [Pin Claim](https://github.com/Permissionless-Software-Foundation/specifications/blob/master/ps010-file-pinning-protocol.md) transaction on the blockchain, it fires a webhook to notify ipfs-file-pin-service.
+- [psf-bch-api](/docs/core/psf-bch-api) &mdash; Used to interact with the BCH blockchain for validating claim payments.
 
 When a Pin Claim is detected, the service:
 
-1. Validates that a proper proof-of-burn of PSF tokens was submitted with the claim.
-2. Verifies that the burn amount meets the required cost based on file size.
+1. Validates that the referenced BCH payment covered the quoted price for the file size.
+2. Verifies that the payment txid in the claim has not already been used for another CID.
 3. Downloads the IPFS content and pins it to the local Helia node.
 4. Serves the pinned content via HTTP download and view endpoints.
 
@@ -24,13 +24,13 @@ The result of several of these nodes running independently across the internet i
 
 ## Features
 
-- **Blockchain-Validated Pinning** &mdash; Processes Pin Claims from the Bitcoin Cash blockchain and validates proof-of-burn transactions against the PSF token write price set by the [PSF Minting Council](https://PSFoundation.cash).
+- **Blockchain-Validated Pinning** &mdash; Processes Pin Claims from the Bitcoin Cash blockchain and validates that each claim references a real BCH payment of at least the quoted price. Pin pricing is operator-configured (`SATS_PER_MB`, satoshis per MB per year) and published at `GET /ipfs/payment-address`.
 - **Embedded Helia IPFS Node** &mdash; Runs a full Helia IPFS node with TCP, WebSocket, and optional WebRTC transports. Supports circuit relay for nodes behind NATs/firewalls.
 - **Dual API Interface** &mdash; Exposes both a REST API over HTTP and a JSON-RPC API over IPFS for decentralized access.
 - **File Downloads and Viewing** &mdash; Serves pinned content via HTTP endpoints for direct file download and in-browser viewing.
 - **Automatic Retry Queue** &mdash; Failed downloads are retried with a concurrent queue (up to 20 parallel downloads, 5-minute timeout per attempt).
-- **Pin Renewals** &mdash; Supports renewing pins with additional proof-of-burn transactions.
-- **Dynamic Pricing** &mdash; Fetches the current write price from the PSF Minting Council at startup so pin costs stay in sync with token valuation. If the lookup fails, it falls back to a safe hardcoded price.
+- **Pin Renewals** &mdash; Supports renewing pins with a new BCH payment and claim; superseded payment txids are archived on the pin record.
+- **Configurable Pricing** &mdash; The operator sets the pin price with `SATS_PER_MB` (satoshis per MB per year). Quotes have a 100 KB minimum charge and a 546-sat BCH dust floor, so a quote is never below 546 satoshis.
 - **Periodic Maintenance** &mdash; Timer-based controllers handle pin processing (every 10 minutes), usage cleanup (every hour), and automatic restarts (every 6 hours).
 
 ## Links
@@ -38,7 +38,7 @@ The result of several of these nodes running independently across the internet i
 - [ipfs-file-pin-service](https://github.com/Permissionless-Software-Foundation/ipfs-file-pin-service) &mdash; Source code and Docker containers
 - [PSF File Pinning Protocol (PS010)](https://github.com/Permissionless-Software-Foundation/specifications/blob/master/ps010-file-pinning-protocol.md) &mdash; The specification this service implements
 - [explorer.psffpp.com](https://explorer.psffpp.com) &mdash; Web app for uploading files and generating Pin Claims
-- [Decentralized File Hosting](/docs/IPFS/file-storage) &mdash; Overview of the IPFS file hosting layer
+- [Decentralized File Hosting](/docs/services/file-storage) &mdash; Overview of the IPFS file hosting layer
 - [Telegram support channel](https://t.me/bch_js_toolkit) &mdash; Community technical support
 
 ## Videos
@@ -51,10 +51,10 @@ The result of several of these nodes running independently across the internet i
 
 **Prerequisites:** You must have the following Cash Stack infrastructure fully synced and running before installing ipfs-file-pin-service:
 
-- A fully synced [BCHN Full Node](/docs/back-end/bchn-full-node)
-- A fully synced [Fulcrum Indexer](/docs/back-end/fulcrum-indexer)
-- A fully synced [SLP Token Indexer](/docs/back-end/slp-indexer/slp-indexer-software)
-- A running instance of [psf-bch-api](/docs/back-end/psf-bch-api) (recommended for CashBox deployments)
+- A fully synced [BCHN Full Node](/docs/core/bchn-full-node)
+- A fully synced [Fulcrum Indexer](/docs/core/fulcrum-indexer)
+- A fully synced [SLP Token Indexer](/docs/core/slp-indexer/slp-indexer-software)
+- A running instance of [psf-bch-api](/docs/core/psf-bch-api) (recommended for CashBox deployments)
 
 You can verify your infrastructure is healthy by checking the logs for each service. The SLP Token Indexer should be fully synced&mdash;the TX indexer should show periodic ZMQ check messages, indicating it is sitting idle and watching for new transactions.
 
@@ -152,7 +152,7 @@ export COORD_NAME=my-pin-service-node
 
 **Wallet Interface (recommended for CashBox):**
 
-By default, ipfs-file-pin-service uses the `web3` interface, which connects to the free public BCH infrastructure over IPFS. This works out of the box but is slow because it relies on third-party infrastructure. If you are running a CashBox or have a local instance of [psf-bch-api](/docs/back-end/psf-bch-api), you should enable the `web2` interface and point it at your local REST API:
+By default, ipfs-file-pin-service uses the `web3` interface, which connects to the free public BCH infrastructure over IPFS. This works out of the box but is slow because it relies on third-party infrastructure. If you are running a CashBox or have a local instance of [psf-bch-api](/docs/core/psf-bch-api), you should enable the `web2` interface and point it at your local REST API:
 
 ```bash
 export WALLET_INTERFACE=web2
@@ -201,12 +201,10 @@ This starts two containers:
 docker compose logs -f file-service
 ```
 
-When the service first starts up, the REST API is not immediately available. The service performs a startup sequence where it validates the current write price from the PSF Minting Council directly from the blockchain. This involves a significant computational and API load but only happens once at startup. It ensures the service charges the correct price for file pinning based on the decentralized truth on the blockchain, rather than relying on a hardcoded value.
-
-Once the write price validation completes, the service begins listening on port `5031` and is ready to process Pin Claims.
+When the service first starts up, the REST API is not immediately available. The service performs a startup sequence where it syncs its wallet and validates its payment configuration against the blockchain. This happens once at startup; after it completes, the service begins listening on port `5031` and is ready to process Pin Claims.
 
 :::info
-If the write price validation fails (e.g., due to slow network connectivity), the service falls back to a safe hardcoded price. The truth is always on the blockchain&mdash;the hardcoded value is only a fallback.
+Pricing is set by the operator via `SATS_PER_MB`. Each pin service publishes its payout address and rate at `GET /ipfs/payment-address` — there is no token burn and no external price feed to consult.
 :::
 
 ---
@@ -217,9 +215,9 @@ To verify that everything is wired up correctly, you can pin a file using [explo
 
 1. Navigate to the **Upload** page on [explorer.psffpp.com](https://explorer.psffpp.com).
 2. Select a file to upload (files under 1 MB will cost the minimum price).
-3. Choose whether to pay with PSF tokens directly or with BCH.
+3. Pay the quoted BCH price shown for the file.
 4. Click **Upload** to add the file to the IPFS staging server.
-5. Click **Pin File** to generate the Pin Claim transaction and burn the required PSF tokens.
+5. Click **Pin File** to broadcast the Pin Claim transaction referencing your payment.
 
 Now monitor the logs on your SLP indexer and ipfs-file-pin-service:
 
@@ -234,7 +232,7 @@ docker compose logs -f file-service
 You should see the SLP indexer detect the Pin Claim transaction, fire the webhook, and then ipfs-file-pin-service react by validating the claim, checking the file size, downloading the file, and pinning it. A successful sequence looks like:
 
 1. **Pin claim found** &mdash; The webhook was received from the SLP indexer.
-2. **Validation succeeded** &mdash; The proof-of-burn meets the required cost.
+2. **Validation succeeded** &mdash; The referenced BCH payment meets the required cost.
 3. **File downloaded** &mdash; The content was retrieved from the IPFS network.
 4. **File pinned** &mdash; The content is now pinned to the local Helia node.
 
@@ -305,7 +303,8 @@ For CashBox deployments, set `WALLET_INTERFACE=web2` and `APISERVER=http://172.1
 | Variable         | Description                                        | Default                  |
 |------------------|----------------------------------------------------|--------------------------|
 | `MAX_PIN_SIZE`   | Maximum allowable file size in bytes                | `100000000` (100 MB)     |
-| `REQ_TOKEN_QTY`  | Default PSF tokens required per MB (overridden by Minting Council lookup) | `0.03570889` |
+| `SATS_PER_MB`   | Pin price in satoshis per MB per year (published at `GET /ipfs/payment-address`) | operator-set |
+| `PAYOUT_ADDRESS` | BCH address that receives pin payments | operator wallet |
 | `DOMAIN_NAME`    | Base URL for file download links                   | `http://localhost:5031`  |
 
 ### Database
@@ -344,7 +343,7 @@ The REST API is served on the configured `PORT` (default `5031`).
 
 In addition to the REST API, the service exposes a JSON-RPC interface over IPFS using [helia-coord](https://www.npmjs.com/package/helia-coord). This allows decentralized access without a direct HTTP connection. Available RPC methods include `pinClaim`, `getFileMetadata`, `getPins`, `users`, `auth`, and `about`.
 
-[psf-bch-wallet](https://github.com/Permissionless-Software-Foundation/psf-bch-wallet) is a CLI tool that can interact with this JSON-RPC API. See the [Reduce Server Costs](/docs/IPFS/reduce-server-costs) documentation for more on `psf-bch-wallet`.
+[psf-bch-wallet](https://github.com/Permissionless-Software-Foundation/psf-bch-wallet) is a CLI tool that can interact with this JSON-RPC API. See the [Reduce Server Costs](/docs/services/reduce-server-costs) documentation for more on `psf-bch-wallet`.
 
 ---
 
